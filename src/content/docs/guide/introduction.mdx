@@ -1,0 +1,58 @@
+---
+title: Introduction
+description: Présentation d'Alpine Components — bibliothèque headless pour Alpine.js 3.
+sidebar:
+  order: 1
+---
+
+import { Badge, Aside } from '@astrojs/starlight/components'
+
+# Introduction
+
+**Alpine Components** est une bibliothèque **headless** de composants UI pour [Alpine.js 3](https://alpinejs.dev/), publiée sur npm sous le nom `@momoledev/alpine-components`.
+
+## Principe headless
+
+Chaque composant est une **factory** enregistrée via `Alpine.data()` :
+
+```js
+// La factory retourne état + méthodes uniquement
+export default function apSelect(config = {}) {
+  return {
+    value: config.value ?? null,
+    open: false,
+    toggle() { this.open = !this.open },
+    // ...
+  }
+}
+```
+
+Vous apportez le HTML et le style, la bibliothèque apporte le comportement.
+
+## Ce que la lib fournit
+
+- **Logique Alpine** : état réactif, méthodes, cycle de vie
+- **x-modelable** : chaque composant expose une propriété bindable (`value`, `tags`)
+- **Événements DOM** : `input` + `change` à chaque modification pour Livewire
+- **Classes ap-*** : feuille CSS optionnelle avec design tokens `--ap-*`
+- **Skill IA** : `/alpine-components` dans Claude Code pour générer du markup
+
+## Ce que vous apportez
+
+- Le HTML de chaque composant (markup libre)
+- Les classes CSS (Tailwind, ou vos propres classes)
+- L'enregistrement dans votre point d'entrée JS
+
+<Aside type="tip" title="Skill Claude Code">
+Dans n'importe quel projet qui utilise Alpine Components, tapez `/alpine-components` dans Claude Code pour obtenir instantanément des snippets HTML complets avec classes `ap-*` pour tous les composants.
+</Aside>
+
+## Compatibilité
+
+| Technologie | Version |
+|---|---|
+| Alpine.js | ^3.14 (`x-modelable` natif requis) |
+| Tailwind CSS | 4 (recommandé, non obligatoire) |
+| Livewire | 3.x (via `wire:model.live`) |
+| Laravel | 10 / 11 / 12 |
+| Node.js | 18+ |

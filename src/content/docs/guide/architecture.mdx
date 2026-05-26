@@ -1,0 +1,108 @@
+---
+title: Architecture
+description: Comprendre le modèle headless d'Alpine Components — factories, x-modelable, événements.
+sidebar:
+  order: 5
+---
+
+import { Aside } from '@astrojs/starlight/components'
+
+# Architecture
+
+## Structure du projet
+
+```
+src/
+  components/     # Un fichier par composant Alpine.data
+  utils/          # Fonctions utilitaires internes
+  data/
+    catalog.js    # Métadonnées des composants
+    phoneCountries.js
+  index.js        # Point d'entrée npm (exports)
+  main.js         # Playground de démo uniquement
+
+dist/
+  index.mjs       # ESM → champ "module" du package.json
+  index.umd.js    # UMD → champ "main" du package.json
+  style.css       # Classes ap-* + tokens CSS
+```
+
+## Contrat d'un composant
+
+### 1. Signature de la factory
+
+```js
+export default function apNomComposant(config = {}) {
+  return { /* état + méthodes */ }
+}
+```
+
+- Nom : `ap` + PascalCase
+- Seul argument : `config` avec `= {}`
+- Pas d'import Alpine — Alpine est injecté par le runtime
+
+### 2. Valeurs par défaut via `??`
+
+```js
+// ✅ Correct — préserve les falsy légitimes (false, 0, '')
+disabled: config.disabled ?? false,
+
+// ❌ Interdit — écrase false, 0, ''
+disabled: config.disabled || false,
+```
+
+### 3. Liaison de données (`x-modelable`)
+
+Tout composant bindable écoute sa propriété et dispatche deux événements :
+
+```js
+init() {
+  this.$watch('value', val => {
+    this.$dispatch('input',  val)
+    this.$dispatch('change', val)
+  })
+},
+```
+
+Cela garantit la compatibilité avec `wire:model.live` de Livewire.
+
+### 4. Pas d'effet de bord global
+
+- Pas de `window.*`, `document.*` ou `localStorage` (exceptions documentées : `apInputMask` pour le sélecteur pays, `apForm` pour le token CSRF)
+- Pas d'import Alpine dans les composants
+- Le store `toast` est enregistré via `registerToastStore(Alpine)` dans le point d'entrée
+
+## Tableau x-modelable
+
+| Composant | Propriété bindable | Événements |
+|---|---|---|
+| `apSelect` | `value` | `input`, `change` |
+| `apInputText` | `value` | `input`, `change` |
+| `apInputTags` | `tags` | `input`, `change` |
+| `apSwitch` | `value` | `input`, `change` |
+| `apSlider` | `value` | `input`, `change` |
+| `apInputMask` | `value` | `input`, `change`, `phone-change` |
+| `apDropdown` | — | — |
+| `apForm` | via `x-model="data.champ"` | `form:success`, `form:error` |
+| `$store.toast` | — | — |
+
+## Enregistrement manuel
+
+Si vous préférez n'enregistrer que les composants utilisés :
+
+```js
+import Alpine from 'alpinejs'
+import apSelect    from '@momoledev/alpine-components/src/components/Select.js'
+import apForm      from '@momoledev/alpine-components/src/components/Form.js'
+import { registerToastStore } from '@momoledev/alpine-components/src/components/Toast.js'
+
+registerToastStore(Alpine)
+Alpine.data('apSelect', apSelect)
+Alpine.data('apForm', apForm)
+window.Alpine = Alpine
+Alpine.start()
+```
+
+<Aside type="tip">
+Utilisez le plugin complet `Alpine.plugin(AlpineComponents)` — il enregistre tous les composants en une ligne et est tree-shakable si votre bundler le supporte.
+</Aside>

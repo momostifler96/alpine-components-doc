@@ -1,0 +1,156 @@
+---
+title: apForm
+description: Formulaire Alpine avec fetch JSON, erreurs 422 Laravel, CSRF, loading et success.
+sidebar:
+  order: 8
+---
+
+import { Aside } from '@astrojs/starlight/components'
+
+# apForm
+
+Gestion complète de formulaire : fetch JSON, token CSRF automatique, erreurs 422 Laravel, état loading et success, événements custom.
+
+## Props
+
+| Prop | Type | Défaut | Description |
+|---|---|---|---|
+| `data` | `object` | `{}` | Données du formulaire |
+| `errors` | `object` | `{}` | Erreurs initiales (ex: `$errors->getMessages()` en Blade) |
+
+## API
+
+| Méthode / Propriété | Description |
+|---|---|
+| `hasError(path)` | Retourne `true` si erreur sur ce champ (notation pointée) |
+| `getError(path)` | Retourne le premier message d'erreur |
+| `setErrors(obj)` | Charge les erreurs (format 422 Laravel) |
+| `clearError(path)` | Efface l'erreur d'un champ |
+| `clearErrors()` | Efface toutes les erreurs |
+| `submit(url, opts?)` | `fetch` JSON avec CSRF — retourne la réponse |
+| `reset()` | Remet `data` à ses valeurs initiales |
+| `loading` | Booléen — soumission en cours |
+| `success` | Booléen — soumission réussie |
+| `errors` | Objet des erreurs actuelles |
+
+## Événements dispatchés
+
+| Événement | Données |
+|---|---|
+| `form:success` | `{ data, response }` |
+| `form:error` | `{ errors, response }` |
+
+## Usage — Formulaire complet
+
+```html
+<form class="ap-form"
+      x-data="apForm({
+          data: { name: '', email: '', role: null },
+      })"
+      @submit.prevent="submit('/api/members', { method: 'POST' })">
+
+  <div class="ap-form-field">
+    <label class="ap-form-label is-required">Nom</label>
+    <input class="ap-input" :class="{ 'is-error': hasError('name') }"
+           x-model="data.name" placeholder="Jean Dupont">
+    <p class="ap-form-error" x-show="hasError('name')" x-text="getError('name')"></p>
+  </div>
+
+  <div class="ap-form-field">
+    <label class="ap-form-label is-required">Email</label>
+    <input class="ap-input" :class="{ 'is-error': hasError('email') }"
+           x-model="data.email" type="email" placeholder="jean@exemple.com">
+    <p class="ap-form-error" x-show="hasError('email')" x-text="getError('email')"></p>
+  </div>
+
+  <div class="ap-form-field">
+    <label class="ap-form-label is-required">Rôle</label>
+    <div x-data="apSelect({ options: [
+             { label: 'Développeur', value: 'dev' },
+             { label: 'Designer',    value: 'design' },
+         ] })"
+         x-modelable="value"
+         x-model="data.role"
+         class="ap-select"
+         @click.outside="close()">
+      <button class="ap-select-trigger"
+              :class="{ 'is-error': hasError('role'), 'is-open': open }"
+              @click="toggleOpen()">
+        <span class="ap-select-trigger-label"
+              :class="{ 'is-placeholder': !hasValue }"
+              x-text="display || 'Choisir un rôle'"></span>
+        <svg class="ap-select-trigger-chevron" fill="none" viewBox="0 0 24 24"
+             stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+        </svg>
+      </button>
+      <div class="ap-select-panel" x-show="open" x-cloak>
+        <ul class="ap-select-options">
+          <template x-for="opt in filteredOptions" :key="opt.value">
+            <li class="ap-select-option"
+                :class="{ 'is-selected': isSelected(opt.value) }"
+                @click="select(opt)"
+                x-text="opt.label"></li>
+          </template>
+        </ul>
+      </div>
+    </div>
+    <p class="ap-form-error" x-show="hasError('role')" x-text="getError('role')"></p>
+  </div>
+
+  <div class="ap-form-success" x-show="success">✓ Membre enregistré avec succès.</div>
+
+  <div class="flex gap-3">
+    <button type="submit" class="ap-form-submit"
+            :disabled="loading" :class="{ 'is-loading': loading }">
+      <span x-show="!loading">Enregistrer</span>
+      <span x-show="loading">Envoi…</span>
+    </button>
+    <button type="button" class="ap-form-submit ap-form-submit-secondary"
+            @click="reset()">Réinitialiser</button>
+  </div>
+</form>
+```
+
+## Format 422 attendu
+
+Laravel renvoie ce format automatiquement :
+
+```json
+{
+  "message": "Les données fournies sont invalides.",
+  "errors": {
+    "email": ["L'adresse e-mail est déjà utilisée."],
+    "members.0.name": ["Le champ est obligatoire."]
+  }
+}
+```
+
+`apForm.submit()` détecte `status === 422` et appelle `setErrors(body.errors)` automatiquement.
+
+<Aside type="tip" title="CSRF automatique">
+`apForm.submit()` lit le meta tag `<meta name="csrf-token">` et envoie le header `X-CSRF-TOKEN`. Aucune configuration requise.
+</Aside>
+
+## Erreurs SSR (redirect back Blade)
+
+```blade
+x-data="apForm({
+  data: { name: '', email: '' },
+  errors: @json($errors->getMessages()),
+})"
+```
+
+## Erreurs imbriquées (`members.*`)
+
+```html
+<template x-for="(member, i) in data.members" :key="i">
+  <div class="ap-form-field">
+    <input x-model="member.name" class="ap-input"
+           :class="{ 'is-error': hasError('members.' + i + '.name') }">
+    <p class="ap-form-error"
+       x-show="hasError('members.' + i + '.name')"
+       x-text="getError('members.' + i + '.name')"></p>
+  </div>
+</template>
+```

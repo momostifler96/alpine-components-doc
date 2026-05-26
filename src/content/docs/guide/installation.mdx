@@ -1,0 +1,70 @@
+---
+title: Installation
+description: Installer @momoledev/alpine-components via npm, CDN ou en copiant les sources.
+sidebar:
+  order: 2
+---
+
+import { Tabs, TabItem, Aside, Steps } from '@astrojs/starlight/components'
+
+# Installation
+
+## Via npm (recommandé)
+
+```bash
+npm install @momoledev/alpine-components
+```
+
+<Tabs>
+  <TabItem label="Plugin complet">
+    ```js
+    import '@momoledev/alpine-components/style'   // classes ap-* + tokens CSS
+    import Alpine from 'alpinejs'
+    import AlpineComponents from '@momoledev/alpine-components'
+
+    Alpine.plugin(AlpineComponents)
+    Alpine.start()
+    ```
+  </TabItem>
+  <TabItem label="Composants sélectifs">
+    ```js
+    import Alpine from 'alpinejs'
+    import { apSelect, apForm, registerToastStore } from '@momoledev/alpine-components'
+
+    registerToastStore(Alpine)
+    Alpine.data('apSelect', apSelect)
+    Alpine.data('apForm', apForm)
+    Alpine.start()
+    ```
+  </TabItem>
+  <TabItem label="Sans style (headless pur)">
+    ```js
+    import Alpine from 'alpinejs'
+    import AlpineComponents from '@momoledev/alpine-components'
+
+    Alpine.plugin(AlpineComponents)  // pas d'import CSS
+    Alpine.start()
+    ```
+  </TabItem>
+</Tabs>
+
+## Via CDN
+
+Voir la page [Via CDN](/guide/cdn/) pour une intégration sans npm.
+
+## Dans un projet Laravel + Vite
+
+Voir le guide [Laravel + Vite](/integration/laravel/) pour la procédure complète (5 étapes).
+
+## Checklist d'intégration
+
+- [ ] `npm install @momoledev/alpine-components`
+- [ ] Import du style avant Alpine : `import '@momoledev/alpine-components/style'`
+- [ ] `Alpine.plugin(AlpineComponents)` avant `Alpine.start()`
+- [ ] Pour le Toast : conteneur `<div class="ap-toast-container">` dans le layout
+- [ ] `[x-cloak] { display: none !important; }` dans le CSS global (évite le flash)
+- [ ] `x-modelable` sur la propriété documentée de chaque composant
+
+<Aside type="caution" title="Alpine.start() en dernier">
+Tous les `Alpine.data()` et `Alpine.store()` doivent être enregistrés **avant** `Alpine.start()`. Le plugin `AlpineComponents` s'en charge automatiquement.
+</Aside>

@@ -1,0 +1,89 @@
+---
+title: apInputTags
+description: Saisie de tags avec confirmation par Entrée ou virgule, suppression au backspace.
+sidebar:
+  order: 5
+---
+
+# apInputTags
+
+**x-modelable :** `tags`
+
+Champ de saisie de tags avec confirmation par Entrée ou virgule, suppression au backspace, coller plusieurs valeurs et limite optionnelle.
+
+## Props
+
+| Prop | Type | Défaut | Description |
+|---|---|---|---|
+| `tags` | `string[]` | `[]` | Tags initiaux |
+| `placeholder` | `string` | `'Ajouter un tag...'` | Placeholder |
+| `maxTags` | `number\|null` | `null` | Nombre maximum de tags |
+| `allowDuplicates` | `boolean` | `false` | Autorise les doublons |
+| `separators` | `string[]` | `['Enter', ',']` | Touches/caractères de confirmation |
+| `disabled` | `boolean` | `false` | Désactivé |
+
+## État exposé
+
+| Propriété | Description |
+|---|---|
+| `input` | Valeur de l'input en cours |
+| `focused` | Champ focalisé |
+| `canAdd` | Peut encore ajouter des tags |
+
+## Méthodes
+
+| Méthode | Description |
+|---|---|
+| `addTag(raw)` | Ajoute un tag (trim + dédoublonnage) |
+| `removeTag(index)` | Supprime le tag à l'index |
+| `onKeydown(event)` | Handler clavier (Backspace, Enter, virgule) |
+| `onPaste(event)` | Handler coller — découpe par séparateur |
+
+## Usage
+
+```html
+<div x-data="apInputTags({ tags: ['alpine.js', 'laravel'], maxTags: 5 })"
+     x-modelable="tags">
+  <div class="ap-tags-wrapper"
+       :class="{ 'is-error': false }"
+       @click="$refs.tagInput.focus()">
+
+    <template x-for="(tag, i) in tags" :key="i">
+      <span class="ap-tag">
+        <span class="ap-tag-label" x-text="tag"></span>
+        <button type="button" class="ap-tag-remove"
+                @click.stop="removeTag(i)">
+          <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24"
+               stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </span>
+    </template>
+
+    <input x-ref="tagInput"
+           x-model="input"
+           :disabled="!canAdd"
+           :placeholder="canAdd ? (tags.length === 0 ? placeholder : '') : 'Limite atteinte'"
+           @focus="focused = true"
+           @blur="focused = false; input.trim() && addTag(input)"
+           @keydown="onKeydown($event)"
+           @paste="onPaste($event)"
+           class="ap-tags-input">
+  </div>
+
+  <p class="text-xs text-gray-400 mt-1.5" x-show="maxTags">
+    <span x-text="tags.length"></span> / <span x-text="maxTags"></span> tags
+  </p>
+</div>
+```
+
+## Livewire
+
+```blade
+<div x-data="apInputTags({ tags: @js($tags) })"
+     x-modelable="tags"
+     wire:model.live="skills">
+  {{-- wrapper tags + input --}}
+</div>
+```

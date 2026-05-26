@@ -1,0 +1,109 @@
+---
+title: apDropdown
+description: Menu flottant avec positionnement automatique et flip viewport.
+sidebar:
+  order: 3
+---
+
+# apDropdown
+
+Menu flottant avec positionnement automatique (flip viewport), panel en `position: fixed` pour éviter les problèmes de `overflow: hidden`.
+
+## Props
+
+| Prop | Type | Défaut | Description |
+|---|---|---|---|
+| `placement` | `string` | `'bottom-start'` | Position du panneau |
+| `disabled` | `boolean` | `false` | Désactive le composant |
+| `width` | `'auto'\|'trigger'` | `'auto'` | Largeur du panneau |
+| `fixed` | `boolean` | `true` | Panneau en `position: fixed` |
+
+### Valeurs de `placement`
+
+`bottom-start` · `bottom-end` · `top-start` · `top-end`
+
+## État exposé
+
+| Propriété | Description |
+|---|---|
+| `open` | Panneau ouvert |
+| `panelStyle` | Style de positionnement (à binder sur le panel) |
+| `panelClass` | Classes de base du panel (à concaténer) |
+
+## Méthodes
+
+| Méthode | Description |
+|---|---|
+| `toggle()` | Ouvre / ferme |
+| `close()` | Ferme |
+
+## Usage
+
+```html
+<div x-data="apDropdown({ placement: 'bottom-start' })"
+     class="ap-dropdown"
+     @click.outside="close()">
+
+  <!-- Trigger : data-dropdown-trigger requis pour le calcul de position -->
+  <button data-dropdown-trigger @click="toggle()"
+          type="button"
+          class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium
+                 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors">
+    Options
+    <svg class="w-4 h-4 text-gray-400 transition-transform" :class="open ? 'rotate-180' : ''"
+         fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+    </svg>
+  </button>
+
+  <!-- Panel : data-dropdown-panel + :style + :class requis -->
+  <div data-dropdown-panel
+       x-show="open" x-cloak
+       :style="panelStyle"
+       :class="panelClass + ' w-48'"
+       class="ap-dropdown-panel"
+       x-transition:enter="transition ease-out duration-150"
+       x-transition:enter-start="opacity-0 scale-95"
+       x-transition:enter-end="opacity-100 scale-100"
+       x-transition:leave="transition ease-in duration-100"
+       x-transition:leave-start="opacity-100 scale-100"
+       x-transition:leave-end="opacity-0 scale-95">
+
+    <button @click="close()" class="ap-dropdown-item">
+      <svg class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24"
+           stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round"
+              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5"/>
+      </svg>
+      Modifier
+    </button>
+
+    <div class="ap-dropdown-divider"></div>
+
+    <button @click="close()" class="ap-dropdown-item is-danger">
+      Supprimer
+    </button>
+  </div>
+</div>
+```
+
+## Classes ap-*
+
+| Classe | Rôle |
+|---|---|
+| `.ap-dropdown` | Conteneur (`display: inline-block`) |
+| `.ap-dropdown-panel` | Panneau flottant |
+| `.ap-dropdown-item` | Item cliquable |
+| `.ap-dropdown-item.is-danger` | Variante rouge |
+| `.ap-dropdown-item.is-disabled` | Item désactivé |
+| `.ap-dropdown-divider` | Séparateur horizontal |
+| `.ap-dropdown-header` | En-tête de section |
+
+## Données attributs requis
+
+```html
+data-dropdown-trigger   <!-- sur le bouton déclencheur -->
+data-dropdown-panel     <!-- sur le panneau flottant -->
+:style="panelStyle"     <!-- positionnement calculé automatiquement -->
+:class="panelClass"     <!-- classes de position de base -->
+```

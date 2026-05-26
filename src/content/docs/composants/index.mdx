@@ -1,0 +1,65 @@
+---
+title: Vue d'ensemble des composants
+description: Tous les composants Alpine Components avec leurs props, état et méthodes.
+sidebar:
+  order: 1
+---
+
+import { CardGrid, Card } from '@astrojs/starlight/components'
+
+# Composants
+
+9 composants headless pour Alpine.js 3. Chaque composant est une factory `Alpine.data` qui retourne état + méthodes. Vous apportez le HTML.
+
+<CardGrid>
+  <Card title="apSelect" icon="list-format">
+    Select simple ou multiple avec recherche, préfixes/suffixes et tags. Bindable sur `value`.
+    [→ Documentation](/composants/select/)
+  </Card>
+  <Card title="apDropdown" icon="down-caret">
+    Menu flottant avec positionnement automatique (flip viewport, `fixed`).
+    [→ Documentation](/composants/dropdown/)
+  </Card>
+  <Card title="apInputText" icon="pencil">
+    Champ texte avec toggle password, bouton clear, préfixe/suffixe. Bindable sur `value`.
+    [→ Documentation](/composants/input-text/)
+  </Card>
+  <Card title="apInputTags" icon="add-document">
+    Saisie de tags par Entrée/virgule, suppression au backspace, coller. Bindable sur `tags`.
+    [→ Documentation](/composants/input-tags/)
+  </Card>
+  <Card title="apSwitch" icon="approve-check-circle">
+    Toggle booléen animé. Bindable sur `value`.
+    [→ Documentation](/composants/switch/)
+  </Card>
+  <Card title="apSlider" icon="bars">
+    Curseur numérique avec tooltip, format personnalisé et suivi de progression. Bindable sur `value`.
+    [→ Documentation](/composants/slider/)
+  </Card>
+  <Card title="apForm" icon="document">
+    Formulaire avec fetch JSON, gestion des erreurs 422 Laravel, CSRF, loading et success.
+    [→ Documentation](/composants/form/)
+  </Card>
+  <Card title="apInputMask" icon="seti:text">
+    Masques : téléphone FR/intl/pays, carte bancaire, SIRET, montant EUR/USD, date. Bindable sur `value`.
+    [→ Documentation](/composants/input-mask/)
+  </Card>
+  <Card title="$store.toast" icon="information">
+    Notifications globales Alpine (success, error, warning, info) avec actions et auto-dismiss.
+    [→ Documentation](/composants/toast/)
+  </Card>
+</CardGrid>
+
+## Tableau récapitulatif
+
+| Composant | x-modelable | Événements |
+|---|---|---|
+| `apSelect` | `value` | `input`, `change` |
+| `apDropdown` | — | — |
+| `apInputText` | `value` | `input`, `change` |
+| `apInputTags` | `tags` | `input`, `change` |
+| `apSwitch` | `value` | `input`, `change` |
+| `apSlider` | `value` | `input`, `change` |
+| `apForm` | `data.*` | `form:success`, `form:error` |
+| `apInputMask` | `value` | `input`, `change`, `phone-change` |
+| `$store.toast` | — | — |

@@ -1,0 +1,194 @@
+---
+title: Livewire
+description: Intégrer Alpine Components avec Livewire 3 via wire:model.live.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components'
+
+# Intégration Livewire
+
+Alpine Components est conçu pour fonctionner avec [Livewire 3](https://livewire.laravel.com/) sans couche d'adaptation.
+
+## Principe
+
+1. Le composant Alpine gère l'UI et l'état local
+2. `x-modelable` expose la propriété bindable vers le parent
+3. `wire:model.live` sur le même élément synchronise avec le serveur
+4. Les événements `input` et `change` garantissent la compatibilité
+
+<Aside type="tip" title="Pas de configuration supplémentaire">
+Placez simplement `x-modelable="value"` et `wire:model.live="votreProprieté"` sur le **même** élément conteneur. Livewire intercepte les événements `input` et `change` dispatchés par Alpine Components.
+</Aside>
+
+## apSelect — simple et multiple
+
+```blade
+{{-- Select simple --}}
+<div x-data="apSelect(@js(['options' => $roles]))"
+     x-modelable="value"
+     wire:model.live="selectedRole"
+     class="ap-select"
+     @click.outside="close()">
+    <button class="ap-select-trigger" :class="{ 'is-open': open }" @click="toggleOpen()">
+        <span class="ap-select-trigger-label"
+              :class="{ 'is-placeholder': !hasValue }"
+              x-text="display || 'Choisir un rôle'"></span>
+        <svg class="ap-select-trigger-chevron" fill="none" viewBox="0 0 24 24"
+             stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+        </svg>
+    </button>
+    <div class="ap-select-panel" x-show="open" x-cloak>
+        <ul class="ap-select-options">
+            <template x-for="opt in filteredOptions" :key="opt.value">
+                <li class="ap-select-option"
+                    :class="{ 'is-selected': isSelected(opt.value) }"
+                    @click="select(opt)" x-text="opt.label"></li>
+            </template>
+        </ul>
+    </div>
+</div>
+
+{{-- Select multiple avec recherche --}}
+<div x-data="apSelect(@js([
+         'options'    => $technologies,
+         'multiple'   => true,
+         'searchable' => true,
+     ]))"
+     x-modelable="value"
+     wire:model.live="selectedTechs"
+     class="ap-select"
+     @click.outside="close()">
+    {{-- trigger avec tags + panel --}}
+</div>
+```
+
+## apSwitch
+
+```blade
+<div x-data="apSwitch()" x-modelable="value" wire:model.live="darkMode">
+    <button type="button" @click="toggle()" :disabled="disabled"
+            class="ap-switch" :class="{ 'is-on': value }"
+            role="switch" :aria-checked="value">
+        <span class="ap-switch-thumb"></span>
+    </button>
+</div>
+```
+
+## apSlider
+
+```blade
+<div x-data="apSlider({ min: 0, max: 100 })"
+     x-modelable="value"
+     wire:model.live="volume">
+    <div class="ap-slider">
+        <input class="ap-slider-input" type="range"
+               x-model.number="value" @input="onInput($event)"
+               :min="min" :max="max" :step="step">
+    </div>
+</div>
+```
+
+## apInputTags
+
+```blade
+<div x-data="apInputTags({ tags: @js($tags) })"
+     x-modelable="tags"
+     wire:model.live="skills">
+    <div class="ap-tags-wrapper" @click="$refs.tagInput.focus()">
+        <template x-for="(tag, i) in tags" :key="i">
+            <span class="ap-tag">
+                <span class="ap-tag-label" x-text="tag"></span>
+                <button type="button" class="ap-tag-remove"
+                        @click.stop="removeTag(i)">✕</button>
+            </span>
+        </template>
+        <input x-ref="tagInput" x-model="input"
+               :placeholder="tags.length === 0 ? placeholder : ''"
+               @focus="focused = true" @blur="focused = false; input.trim() && addTag(input)"
+               @keydown="onKeydown($event)" @paste="onPaste($event)"
+               class="ap-tags-input">
+    </div>
+</div>
+```
+
+## apInputMask (téléphone)
+
+```blade
+<div x-data="apInputMask({ mask: 'phone-country', country: 'FR' })"
+     x-modelable="value"
+     wire:model.live="phoneNumber"
+     @phone-change="$wire.set('phoneDetails', $event.detail)"
+     @click.outside="closeCountryPicker()">
+    {{-- mask wrapper + country picker --}}
+</div>
+```
+
+## apForm + erreurs Livewire
+
+```html
+{{-- Synchroniser les erreurs Livewire avec apForm --}}
+<div x-data="{
+     ...apForm({ data: @js($form) }),
+     init() {
+       this.$watch('$wire.errors', errors => this.setErrors(errors))
+     }
+ }">
+    <form @submit.prevent="save()">
+        <input x-model="data.name" class="ap-input"
+               :class="{ 'is-error': hasError('name') }">
+        <p class="ap-form-error"
+           x-show="hasError('name')" x-text="getError('name')"></p>
+    </form>
+</div>
+```
+
+## Conteneur Toast dans un layout Livewire
+
+```blade
+{{-- layouts/app.blade.php ou app.blade.php --}}
+<div x-data class="ap-toast-container" aria-live="polite">
+    <template x-for="t in $store.toast.items" :key="t.id">
+        <div class="ap-toast" :class="`ap-toast-${t.type}`"
+             x-show="t.visible" x-transition>
+            <div class="ap-toast-body">
+                <p class="ap-toast-title" x-show="t.title" x-text="t.title"></p>
+                <p class="ap-toast-message" x-text="t.message"></p>
+            </div>
+            <button class="ap-toast-dismiss"
+                    @click="$store.toast.dismiss(t.id)">✕</button>
+        </div>
+    </template>
+</div>
+
+{{-- Déclencher un toast depuis un composant Livewire (JS) --}}
+@script
+<script>
+    $wire.on('member-saved', () => {
+        $store.toast.success('Membre enregistré avec succès.', 'Succès')
+    })
+</script>
+@endscript
+```
+
+## Checklist Livewire
+
+- [ ] `@js()` pour passer les options PHP vers Alpine
+- [ ] `x-modelable` sur la bonne propriété (`value`, `tags`)
+- [ ] `wire:model.live` pour réactivité immédiate
+- [ ] `@click.outside="close()"` sur Select / Dropdown
+- [ ] Conteneur Toast dans le layout Livewire principal
+- [ ] `[x-cloak]` dans les styles globaux
+
+## Tableau de référence
+
+| Composant | `x-modelable` | `wire:model.live` |
+|---|---|---|
+| `apSelect` | `value` | `selectedItem` |
+| `apSwitch` | `value` | `isEnabled` |
+| `apSlider` | `value` | `sliderValue` |
+| `apInputTags` | `tags` | `selectedTags` |
+| `apInputMask` | `value` | `phoneNumber` |
+| `apInputText` | `value` | `fieldValue` |

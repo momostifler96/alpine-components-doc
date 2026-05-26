@@ -1,0 +1,68 @@
+---
+title: Alpine Components
+description: Bibliothèque headless de composants UI pour Alpine.js 3 — compatible Livewire et Laravel.
+template: splash
+hero:
+  tagline: 9 composants headless pour Alpine.js 3. Logique fournie, markup à votre main. Compatible Livewire.
+  actions:
+    - text: Démarrer
+      link: /guide/installation/
+      icon: right-arrow
+      variant: primary
+    - text: Voir les composants
+      link: /composants/
+      icon: list-format
+      variant: secondary
+    - text: npm
+      link: https://www.npmjs.com/package/@momoledev/alpine-components
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid, Badge } from '@astrojs/starlight/components'
+
+## Pourquoi Alpine Components ?
+
+<CardGrid>
+  <Card title="Headless" icon="puzzle">
+    Chaque composant est une factory `Alpine.data`. Zéro HTML, zéro style imposé — vous gardez le contrôle total du markup et des classes CSS.
+  </Card>
+  <Card title="Livewire ready" icon="approve-check">
+    Tous les composants dispatchent `input` et `change`. Ajoutez simplement `wire:model.live` pour une synchronisation serveur immédiate.
+  </Card>
+  <Card title="Classes ap-*" icon="seti:css">
+    Un fichier CSS optionnel avec des classes `ap-*` prêtes à l'emploi, personnalisables via des variables CSS `--ap-*`.
+  </Card>
+  <Card title="Skill IA intégré" icon="rocket">
+    `/alpine-components` dans Claude Code génère instantanément des snippets HTML complets avec classes `ap-*`.
+  </Card>
+</CardGrid>
+
+## Composants disponibles
+
+| Composant | Rôle | Bindable |
+|---|---|---|
+| [`apSelect`](/composants/select/) | Select simple/multiple, recherche, préfixes | `value` |
+| [`apDropdown`](/composants/dropdown/) | Menu flottant, auto-flip viewport | — |
+| [`apInputText`](/composants/input-text/) | Champ texte, password toggle, clearable | `value` |
+| [`apInputTags`](/composants/input-tags/) | Saisie de tags par Entrée/virgule | `tags` |
+| [`apSwitch`](/composants/switch/) | Toggle booléen animé | `value` |
+| [`apSlider`](/composants/slider/) | Curseur numérique avec tooltip et format | `value` |
+| [`apForm`](/composants/form/) | Formulaire avec fetch, erreurs 422, CSRF | `data.*` |
+| [`apInputMask`](/composants/input-mask/) | Masques téléphone, carte, SIRET, montant | `value` |
+| [`$store.toast`](/composants/toast/) | Notifications globales (store Alpine) | — |
+
+## Installation rapide
+
+```bash
+npm install @momoledev/alpine-components
+```
+
+```js
+import '@momoledev/alpine-components/style'
+import Alpine from 'alpinejs'
+import AlpineComponents from '@momoledev/alpine-components'
+
+Alpine.plugin(AlpineComponents)
+Alpine.start()
+```

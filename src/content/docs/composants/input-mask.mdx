@@ -1,0 +1,181 @@
+---
+title: apInputMask
+description: Masques de saisie — téléphone FR/intl/pays, carte bancaire, SIRET, montant, date.
+sidebar:
+  order: 9
+---
+
+import { Aside } from '@astrojs/starlight/components'
+
+# apInputMask
+
+**x-modelable :** `value`
+
+Masques de saisie pour téléphone (FR, international, drapeau + indicatif pays), montants (EUR/USD), carte bancaire, SIRET, date et masques personnalisés.
+
+## Props
+
+| Prop | Type | Défaut | Description |
+|---|---|---|---|
+| `value` | `string` | `''` | Valeur initiale (format raw) |
+| `mask` | `string` | `'phone-fr'` | Preset ou masque personnalisé |
+| `placeholder` | `string` | auto | Placeholder généré |
+| `disabled` | `boolean` | `false` | Désactivé |
+| `country` | `string` | `'FR'` | Code pays initial (phone-country) |
+
+## Presets
+
+| Preset | Format | Exemple |
+|---|---|---|
+| `phone-fr` | Téléphone français | `06 12 34 56 78` |
+| `phone-intl` | Téléphone international | `+33 6 12 34 56 78` |
+| `phone-country` | Drapeau + indicatif + national | 🇫🇷 +33 · 6 12 34 56 78 |
+| `money-eur` | Montant en euros | `1 500,00` |
+| `money-usd` | Montant en dollars | `1,500.00` |
+| `card` | Carte bancaire | `4532 1234 5678 9012` |
+| `date-fr` | Date JJ/MM/AAAA | `25/12/2024` |
+| `siret` | SIRET 14 chiffres | `732 829 320 00074` |
+
+## Masques personnalisés
+
+```js
+// Pattern : A = lettre, # = chiffre, * = alphanum
+apInputMask({ mask: { pattern: 'AA-###-*' } })
+
+// Regex
+apInputMask({ mask: { regex: '^\\d{5}$', hint: 'Code postal' } })
+```
+
+## État exposé
+
+| Propriété | Description |
+|---|---|
+| `display` | Valeur formatée affichée |
+| `raw` | Valeur brute (chiffres uniquement) |
+| `isValid` | Valeur valide |
+| `focused` | Champ focalisé |
+
+### État spécifique `phone-country`
+
+| Propriété | Description |
+|---|---|
+| `countryCode` | Code ISO du pays (`'FR'`) |
+| `country` | Objet pays `{ code, name, flag, dial }` |
+| `dialCode` | Indicatif (`'+33'`) |
+| `phoneNumber` | Numéro national |
+| `fullPhone` | Numéro complet (`'+33612345678'`) |
+| `countryOpen` | Panneau pays ouvert |
+| `countries` | Liste des pays disponibles |
+
+## Méthodes (communs)
+
+| Méthode | Description |
+|---|---|
+| `onFocus()` / `onBlur()` | Handlers focus (brancher sur l'input) |
+| `onInput(event)` | Handler saisie |
+
+## Méthodes (phone-country)
+
+| Méthode | Description |
+|---|---|
+| `onPhoneFocus()` / `onPhoneBlur()` | Focus du champ numéro |
+| `onPhoneInput(event)` | Saisie du numéro |
+| `toggleCountryPicker()` | Ouvre/ferme le sélecteur pays |
+| `closeCountryPicker()` | Ferme le sélecteur |
+| `selectCountry(country)` | Sélectionne un pays |
+
+## Événements (phone-country)
+
+| Événement | Données |
+|---|---|
+| `phone-change` | `{ country, dialCode, number, full }` |
+| `country-change` | `{ country, dialCode }` |
+
+## Usage — Téléphone FR
+
+```html
+<div x-data="apInputMask({ mask: 'phone-fr' })" x-modelable="value">
+  <div class="ap-mask-wrapper" :class="{ 'is-error': !isValid && raw }">
+    <span class="ap-mask-country-btn" style="border: none; background: transparent">
+      <svg class="w-4 h-4 ap-mask-input" fill="none" viewBox="0 0 24 24"
+           stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round"
+              d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+      </svg>
+    </span>
+    <input x-ref="input" x-model="display"
+           :placeholder="placeholder" inputmode="tel"
+           @focus="onFocus()" @blur="onBlur()" @input="onInput($event)"
+           class="ap-mask-input">
+  </div>
+  <p class="text-xs text-gray-400 mt-1">raw: <code x-text="raw || '—'"></code></p>
+</div>
+```
+
+## Usage — Téléphone pays + drapeau
+
+```html
+<div x-data="apInputMask({ mask: 'phone-country', country: 'FR' })"
+     x-modelable="value"
+     @phone-change="console.log($event.detail)"
+     @click.outside="closeCountryPicker()">
+
+  <div class="ap-mask-wrapper">
+    <!-- Bouton sélecteur pays -->
+    <button type="button" x-ref="countryTrigger"
+            @click="toggleCountryPicker()"
+            class="ap-mask-country-btn">
+      <span x-text="country.flag"></span>
+      <span x-text="dialCode" class="text-xs font-semibold"></span>
+      <svg class="w-3.5 h-3.5 text-gray-400" fill="none" viewBox="0 0 24 24"
+           stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+      </svg>
+    </button>
+
+    <!-- Input numéro -->
+    <input x-ref="input" x-model="display"
+           placeholder="6 12 34 56 78" inputmode="tel"
+           @focus="onPhoneFocus()" @blur="onPhoneBlur()" @input="onPhoneInput($event)"
+           class="ap-mask-input">
+  </div>
+
+  <!-- Panneau pays -->
+  <div x-ref="countryPanel" x-show="countryOpen" x-cloak
+       :style="countryPanelStyle"
+       class="ap-mask-country-panel">
+    <input type="text" placeholder="Rechercher un pays..."
+           class="ap-mask-country-search">
+    <ul class="ap-mask-country-list">
+      <template x-for="c in countries" :key="c.code">
+        <li @click="selectCountry(c)"
+            class="ap-mask-country-option"
+            :class="{ 'is-selected': c.code === countryCode }">
+          <span x-text="c.flag"></span>
+          <span class="flex-1" x-text="c.name"></span>
+          <span class="ap-mask-country-dial" x-text="c.dial"></span>
+        </li>
+      </template>
+    </ul>
+  </div>
+</div>
+```
+
+## Usage — Montant EUR
+
+```html
+<div x-data="apInputMask({ mask: 'money-eur', value: '1500' })" x-modelable="value">
+  <div class="ap-mask-wrapper">
+    <span class="ap-mask-country-btn" style="border-right: 1px solid var(--ap-border)">€</span>
+    <input x-ref="input" x-model="display"
+           :placeholder="placeholder" inputmode="decimal"
+           @focus="onFocus()" @blur="onBlur()" @input="onInput($event)"
+           class="ap-mask-input">
+  </div>
+  <p class="text-xs text-gray-400 mt-1">raw: <code x-text="raw || '—'"></code></p>
+</div>
+```
+
+<Aside type="note" title="phone-country et localStorage">
+`apInputMask` avec `mask: 'phone-country'` mémorise le dernier pays sélectionné dans `localStorage`. C'est le seul composant qui utilise le stockage local.
+</Aside>

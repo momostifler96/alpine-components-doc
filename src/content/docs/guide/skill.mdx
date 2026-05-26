@@ -1,0 +1,80 @@
+---
+title: Skill IA — /alpine-components
+description: Utiliser le skill Claude Code pour générer des snippets Alpine Components avec classes ap-*.
+sidebar:
+  order: 6
+---
+
+import { Tabs, TabItem, Aside } from '@astrojs/starlight/components'
+
+# Skill IA — `/alpine-components`
+
+Alpine Components inclut un **skill Claude Code** invocable en une commande, qui fournit instantanément des snippets HTML complets avec classes `ap-*` pour tous les composants.
+
+## Claude Code
+
+<Tabs>
+  <TabItem label="Dans ce projet">
+    ```bash
+    # Dans le terminal Claude Code
+    /alpine-components
+    ```
+    Le skill est défini dans `.claude/commands/alpine-components.md`.
+  </TabItem>
+  <TabItem label="Dans un projet consommateur">
+    ```bash
+    # Télécharger le fichier de référence standalone
+    curl -O https://raw.githubusercontent.com/momostifler96/alpine-components/master/alpine-components.md
+    ```
+    Puis demandez au modèle de lire ce fichier comme contexte.
+  </TabItem>
+</Tabs>
+
+## Cursor / Windsurf / GitHub Copilot
+
+```
+@alpine-components.md  générer un formulaire avec apSelect et apForm
+```
+
+## Claude.ai / ChatGPT / autre LLM
+
+Joindre ou coller le contenu de `alpine-components.md` dans le contexte, puis formuler votre demande :
+
+```
+"Lis alpine-components.md puis génère un formulaire d'inscription
+ avec apSelect pour le rôle, apSwitch pour les notifications,
+ apInputMask pour le téléphone et apForm pour la soumission."
+```
+
+## Contenu du fichier de référence
+
+`alpine-components.md` contient pour chaque composant :
+
+- Snippet HTML minimal (structure de base)
+- Snippet complet avec classes `ap-*` prêtes à copier
+- Liste exhaustive des props, état exposé et méthodes
+- Patterns de combinaison (apForm + apSelect, apSwitch dans form…)
+
+## Exemples de prompts efficaces
+
+```
+# Générer un formulaire complet
+/alpine-components
+"Génère un formulaire d'inscription avec :
+ - apInputText pour nom et email
+ - apSelect pour le pays (avec drapeaux)
+ - apInputMask pour le téléphone
+ - apSwitch pour l'abonnement newsletter
+ - apForm pour la soumission vers /api/register"
+```
+
+```
+# Intégration Livewire
+/alpine-components
+"Génère un composant Livewire avec un apSelect multiple
+ lié à wire:model.live='selectedTags'"
+```
+
+<Aside type="tip" title="Règle d'or">
+Le skill impose toujours l'utilisation des classes `ap-*` et l'import du style CSS. Si vous préférez un style custom, précisez "sans classes ap-*" dans votre prompt.
+</Aside>

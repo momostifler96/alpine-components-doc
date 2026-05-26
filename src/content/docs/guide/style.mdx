@@ -1,0 +1,176 @@
+---
+title: Style — classes ap-*
+description: Utiliser et personnaliser les classes ap-* et les variables CSS --ap-*.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components'
+
+# Style — classes `ap-*`
+
+Le package inclut un fichier CSS optionnel avec des classes `ap-*` et des variables CSS `--ap-*` personnalisables.
+
+## Importer le style
+
+<Aside type="tip" title="Recommandé">
+Importez le style **avant** d'initialiser Alpine, pour éviter tout flash de contenu non stylé.
+</Aside>
+
+**Dans un fichier JS :**
+```js
+import '@momoledev/alpine-components/style'
+```
+
+**Dans un fichier CSS (Laravel `app.css`) :**
+```css
+@import '@momoledev/alpine-components/style';
+```
+
+**Via CDN :**
+```html
+<link rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/@momoledev/alpine-components/dist/style.css">
+```
+
+## Tokens CSS (`--ap-*`)
+
+Toutes les valeurs sont personnalisables via des variables CSS sur `:root` :
+
+```css
+:root {
+  /* Couleur principale */
+  --ap-primary:        #6366f1;
+  --ap-primary-hover:  #4f46e5;
+  --ap-primary-light:  #eef2ff;
+  --ap-primary-ring:   #e0e7ff;   /* couleur du ring de focus */
+
+  /* Bordures */
+  --ap-border:         #e2e8f0;
+  --ap-border-focus:   #6366f1;
+  --ap-border-error:   #ef4444;
+
+  /* Fonds */
+  --ap-bg:             #ffffff;
+  --ap-bg-hover:       #f8fafc;
+  --ap-bg-selected:    #eef2ff;
+  --ap-bg-disabled:    #f1f5f9;
+
+  /* Texte */
+  --ap-text:           #1e293b;
+  --ap-text-muted:     #94a3b8;
+  --ap-text-placeholder: #cbd5e1;
+
+  /* Couleurs sémantiques */
+  --ap-error:          #ef4444;
+  --ap-success:        #22c55e;
+  --ap-warning:        #f59e0b;
+  --ap-info:           #3b82f6;
+
+  /* Géométrie */
+  --ap-radius:         0.75rem;   /* rounded-xl */
+  --ap-radius-sm:      0.5rem;    /* rounded-lg */
+  --ap-radius-lg:      1rem;      /* rounded-2xl */
+  --ap-height:         2.5rem;    /* hauteur des champs */
+  --ap-px:             0.75rem;   /* padding horizontal */
+
+  /* Ombres */
+  --ap-shadow:         0 10px 15px -3px rgb(0 0 0 / .08), ...;
+  --ap-shadow-xl:      0 20px 25px -5px rgb(0 0 0 / .1), ...;
+}
+```
+
+## Exemple — thème emerald
+
+```css
+:root {
+  --ap-primary:        #10b981;
+  --ap-primary-hover:  #059669;
+  --ap-primary-light:  #ecfdf5;
+  --ap-primary-ring:   #a7f3d0;
+  --ap-border-focus:   #10b981;
+  --ap-radius:         0.5rem;
+  --ap-height:         2.25rem;
+}
+```
+
+## Référence des classes
+
+### Champs (`apInputText`, `apSelect`, `apInputMask`)
+
+| Classe | Rôle |
+|---|---|
+| `.ap-input` | Input texte standard |
+| `.ap-input-wrapper` | Wrapper avec préfixe/suffixe |
+| `.ap-input-addon` | Préfixe/suffixe texte |
+| `.ap-input-action` | Bouton icône dans le wrapper |
+| `.is-error` | État erreur (sur `.ap-input` ou wrapper) |
+
+### Select (`apSelect`)
+
+| Classe | Rôle |
+|---|---|
+| `.ap-select` | Conteneur (position: relative) |
+| `.ap-select-trigger` | Bouton déclencheur |
+| `.ap-select-trigger-label` | Texte du trigger |
+| `.ap-select-trigger-chevron` | Flèche SVG |
+| `.ap-select-panel` | Panneau déroulant |
+| `.ap-select-search` | Input de recherche |
+| `.ap-select-options` | Liste `<ul>` |
+| `.ap-select-option` | Item `<li>` |
+| `.ap-select-tag` | Tag en mode multiple |
+| `.is-open` | Sur le trigger quand ouvert |
+| `.is-selected` | Sur l'option sélectionnée |
+| `.is-disabled` | Option désactivée |
+| `.is-placeholder` | Label placeholder |
+
+### Tags (`apInputTags`)
+
+| Classe | Rôle |
+|---|---|
+| `.ap-tags-wrapper` | Conteneur cliquable |
+| `.ap-tag` | Badge tag |
+| `.ap-tag-label` | Texte du tag |
+| `.ap-tag-remove` | Bouton ✕ |
+| `.ap-tags-input` | Input caché |
+
+### Switch (`apSwitch`)
+
+| Classe | Rôle |
+|---|---|
+| `.ap-switch` | Bouton toggle |
+| `.ap-switch-thumb` | Rond blanc animé |
+| `.is-on` | État activé |
+
+### Formulaire (`apForm`)
+
+| Classe | Rôle |
+|---|---|
+| `.ap-form` | `<form>` — flex column |
+| `.ap-form-field` | Groupe label + input + erreur |
+| `.ap-form-label` | Label |
+| `.ap-form-label.is-required` | Ajoute ` *` en rouge |
+| `.ap-form-hint` | Texte d'aide |
+| `.ap-form-error` | Message d'erreur |
+| `.ap-form-success` | Bloc succès |
+| `.ap-form-submit` | Bouton soumettre |
+| `.ap-form-submit-secondary` | Variante secondaire |
+| `.is-loading` | État chargement |
+
+### Toast (`$store.toast`)
+
+| Classe | Rôle |
+|---|---|
+| `.ap-toast-container` | Conteneur fixed bottom-right |
+| `.ap-toast` | Notification individuelle |
+| `.ap-toast-icon-wrapper` | Cercle coloré autour de l'icône |
+| `.ap-toast-icon` | SVG icône |
+| `.ap-toast-body` | Zone texte |
+| `.ap-toast-title` | Titre gras |
+| `.ap-toast-message` | Message secondaire |
+| `.ap-toast-action` | Bouton action |
+| `.ap-toast-dismiss` | Bouton fermer |
+| `.ap-toast-success` | Variante verte |
+| `.ap-toast-error` | Variante rouge |
+| `.ap-toast-warning` | Variante ambre |
+| `.ap-toast-info` | Variante bleue |

@@ -1,0 +1,78 @@
+---
+title: apSwitch
+description: Toggle booléen animé, accessible et personnalisable.
+sidebar:
+  order: 6
+---
+
+# apSwitch
+
+**x-modelable :** `value`
+
+Toggle booléen animé avec rôle `switch` ARIA et support `disabled`.
+
+## Props
+
+| Prop | Type | Défaut | Description |
+|---|---|---|---|
+| `value` | `boolean` | `false` | État initial |
+| `disabled` | `boolean` | `false` | Désactivé |
+
+## Méthodes
+
+| Méthode | Description |
+|---|---|
+| `toggle()` | Inverse la valeur |
+
+## Usage — avec classes `ap-*`
+
+```html
+<div x-data="apSwitch({ value: true })" x-modelable="value">
+  <button type="button"
+          @click="toggle()"
+          :disabled="disabled"
+          class="ap-switch"
+          :class="{ 'is-on': value }"
+          role="switch"
+          :aria-checked="value">
+    <span class="ap-switch-thumb"></span>
+  </button>
+</div>
+```
+
+## Usage — taille personnalisée (via Tailwind)
+
+```html
+<div x-data="apSwitch()" x-modelable="value">
+  <!-- Grand format (2FA) -->
+  <button type="button" @click="toggle()"
+    class="relative inline-flex items-center w-14 h-7 rounded-full
+           transition-colors duration-200
+           focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2"
+    :class="value ? 'bg-indigo-600' : 'bg-gray-200'"
+    :aria-checked="value" role="switch">
+    <span class="inline-block w-5 h-5 rounded-full bg-white shadow-md transition-transform duration-200"
+          :class="value ? 'translate-x-8' : 'translate-x-1'"></span>
+  </button>
+</div>
+```
+
+## Livewire
+
+```blade
+<div x-data="apSwitch()" x-modelable="value" wire:model.live="darkMode">
+  <button type="button" @click="toggle()"
+          class="ap-switch" :class="{ 'is-on': value }"
+          role="switch" :aria-checked="value">
+    <span class="ap-switch-thumb"></span>
+  </button>
+</div>
+```
+
+## Classes ap-*
+
+| Classe | Rôle |
+|---|---|
+| `.ap-switch` | Bouton toggle principal |
+| `.ap-switch-thumb` | Rond blanc animé |
+| `.is-on` | État activé (fond indigo) |
