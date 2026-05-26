@@ -38,7 +38,7 @@ Le site est disponible sur [http://localhost:4321](http://localhost:4321) avec h
 
 ```bash
 # Hot reload sur http://localhost:4321
-docker compose up docs-dev
+docker compose up dev
 ```
 
 Le dossier courant est monté en volume — les modifications sont reflétées instantanément sans rebuild.
@@ -49,16 +49,16 @@ Le dossier courant est monté en volume — les modifications sont reflétées i
 
 ```bash
 # Build l'image nginx multi-stage
-docker build -t ap-docs .
+docker build -t momoledev/alpine-components-docs .
 
 # Lancer sur http://localhost:8080
-docker run -p 8080:80 ap-docs
+docker run -p momoledev/alpine-components-docs
 ```
 
 Ou via Compose :
 
 ```bash
-docker compose --profile prod up docs-prod
+docker compose --profile prod up prod
 ```
 
 ---

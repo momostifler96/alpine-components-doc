@@ -1,17 +1,21 @@
+name: "alpine-components-docs"
 services:
-  docs-dev:
+  dev:
     image: node:20-alpine
+    container_name: alpine-components-docs-dev
     working_dir: /app
     volumes:
       - .:/app
       - /app/node_modules
     ports:
-      - "4321:4321"
+      - "${PORT:-8085}:${PORT:-8085}"
     command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
 
-  docs-prod:
+  prod:
     build: .
+    image: momoledev/alpine-components-docs:latest
+    container_name: alpine-components-docs
     ports:
-      - "8080:80"
+      - ${PORT:-8085}:80
     profiles:
       - prod
